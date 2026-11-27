@@ -1,0 +1,23 @@
+{
+  "format": "planisim",
+  "versio": 1,
+  "titol": "SJF i SRT amb dos processos",
+  "algorisme": "SRT",
+  "quantum": 2,
+  "processos": [
+    {
+      "nom": "P1",
+      "arribada": 1,
+      "rafegues": [
+        7
+      ]
+    },
+    {
+      "nom": "P2",
+      "arribada": 3,
+      "rafegues": [
+        3
+      ]
+    }
+  ]
+}

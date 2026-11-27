@@ -1,0 +1,44 @@
+{
+  "format": "planisim",
+  "versio": 1,
+  "titol": "SJF amb cinc processos",
+  "algorisme": "SJF",
+  "quantum": 2,
+  "processos": [
+    {
+      "nom": "A",
+      "arribada": 1,
+      "rafegues": [
+        3
+      ]
+    },
+    {
+      "nom": "B",
+      "arribada": 4,
+      "rafegues": [
+        2
+      ]
+    },
+    {
+      "nom": "C",
+      "arribada": 5,
+      "rafegues": [
+        3
+      ]
+    },
+    {
+      "nom": "D",
+      "arribada": 7,
+      "rafegues": [
+        4
+      ]
+    },
+    {
+      "nom": "E",
+      "arribada": 8,
+      "rafegues": [
+        2
+      ]
+    }
+  ]
+}

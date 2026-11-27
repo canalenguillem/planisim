@@ -1,0 +1,113 @@
+PlaniSim 1.0 · simulador de planificació de processos
+=====================================================
+
+Sistemes Operatius Monolloc (SMX). Simula els algorismes del tema 4 amb les
+mateixes regles que fem servir a classe: FIFO, SJF, SRT i Round Robin, amb
+ràfegues de CPU i d'E/S (tantes com vulguis).
+
+Per a cada cicle mostra la graella, la cua de preparats, la CPU, els processos
+que fan E/S i una explicació de què passa i per què. Al final, la taula de
+temps (resposta, servei i espera) i les mitjanes.
+
+
+Què cal
+-------
+
+Només Python 3 i un navegador. Ubuntu ja porta tots dos. Si no tens Python 3:
+
+    sudo apt install python3
+
+
+Com s'instal·la i s'engega (Ubuntu)
+-----------------------------------
+
+1. Descomprimeix el fitxer a la teva carpeta personal:
+
+       cd ~
+       tar -xzf planisim-1.0.tar.gz
+
+   Es crea la carpeta planisim. Mira què hi ha:
+
+       cd planisim
+       ls -l
+
+2. Engega'l:
+
+       ./planisim.sh
+
+   S'obre el navegador amb el simulador. Si no s'obre, copia l'adreça que surt
+   al terminal (http://127.0.0.1:8765/) i enganxa-la al navegador.
+
+   Si et diu «Permission denied», el fitxer ha perdut el permís d'execució.
+   Torna-l'hi i prova-ho de nou:
+
+       chmod +x planisim.sh
+
+   També el pots engegar directament amb Python:
+
+       python3 servidor.py
+
+3. Per aturar-lo, torna al terminal i prem Ctrl+C.
+
+   Mentre el simulador està engegat, el terminal queda ocupat. Si vols seguir
+   fent servir el terminal, obre'n un altre (Ctrl+Alt+T).
+
+
+Les simulacions
+---------------
+
+- Amb «Desa», la simulació es guarda a la carpeta simulacions/, en un fitxer
+  .json. És text: el pots obrir amb qualsevol editor (nano, gedit...) i fins i
+  tot copiar-lo o enviar-lo per correu.
+
+      ls -l simulacions/
+      cat simulacions/el-meu-exercici.json
+
+- «Obre» mostra les teves simulacions i els exemples de les diapositives
+  (carpeta exemples/).
+
+- «Exporta» descarrega la simulació en un fitxer. «Importa» en carrega un.
+  Serveix per passar-les d'un ordinador a un altre.
+
+- Si tanques el navegador sense desar, la propera vegada es recupera la
+  simulació que tenies oberta. Però això no substitueix «Desa».
+
+
+Dreceres de teclat (a la pestanya Simulació)
+--------------------------------------------
+
+    →  cicle següent         ←  cicle anterior
+    Espai  reprodueix o fa pausa
+    Inici  al principi       Fi  al final
+    Ctrl+S  desa
+
+
+Què hi ha a la carpeta
+----------------------
+
+    planisim.sh      l'script que l'engega
+    servidor.py      el servidor web (només per a aquest ordinador, 127.0.0.1)
+    web/             la pàgina del simulador (HTML, CSS i JavaScript)
+    exemples/        els exemples de les diapositives
+    simulacions/     les teves simulacions
+    LLEGEIX-ME.txt   aquest fitxer
+
+
+Problemes
+---------
+
+- «Address already in use»: ja hi ha un altre programa al port 8765. El
+  servidor en busca un de lliure tot sol. Si vols, el pots triar:
+
+      ./planisim.sh --port 9000
+
+- No vols que s'obri el navegador:
+
+      ./planisim.sh --sense-navegador
+
+- A Windows també funciona si tens Python 3: obre un terminal a la carpeta i
+  escriu  python servidor.py
+
+
+Les fonts Lato i Liberation Mono tenen la llicència SIL Open Font License
+(web/fonts/).

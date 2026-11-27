@@ -1,0 +1,37 @@
+{
+  "format": "planisim",
+  "versio": 1,
+  "titol": "SRT amb quatre processos",
+  "algorisme": "SRT",
+  "quantum": 2,
+  "processos": [
+    {
+      "nom": "A",
+      "arribada": 1,
+      "rafegues": [
+        7
+      ]
+    },
+    {
+      "nom": "B",
+      "arribada": 3,
+      "rafegues": [
+        4
+      ]
+    },
+    {
+      "nom": "C",
+      "arribada": 4,
+      "rafegues": [
+        1
+      ]
+    },
+    {
+      "nom": "D",
+      "arribada": 6,
+      "rafegues": [
+        3
+      ]
+    }
+  ]
+}

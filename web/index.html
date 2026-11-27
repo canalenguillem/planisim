@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PlaniSim · planificació de processos</title>
+<link rel="icon" href="icona.svg" type="image/svg+xml">
+<link rel="stylesheet" href="estil.css">
+</head>
+<body>
+<header class="barra">
+  <div class="marca">
+    <img src="icona.svg" alt="" width="34" height="34">
+    <div><b>PlaniSim</b><span>Planificació de processos</span></div>
+  </div>
+  <nav class="eines" aria-label="Fitxer">
+    <button id="b-nova" title="Una simulació nova, buida">Nova</button>
+    <button id="b-obre" class="servidor" title="Obre una simulació desada o un exemple">Obre…</button>
+    <button id="b-desa" class="servidor" title="Desa (Ctrl+S)">Desa</button>
+    <button id="b-desacom" class="servidor" title="Desa amb un altre nom">Desa com…</button>
+    <span class="sep"></span>
+    <button id="b-exporta" title="Descarrega la simulació en un fitxer .json">Exporta</button>
+    <button id="b-importa" title="Carrega un fitxer .json">Importa…</button>
+    <input type="file" id="f-importa" accept=".json,application/json" hidden>
+    <button id="b-imprimeix" title="Imprimeix la graella i la taula">Imprimeix</button>
+  </nav>
+  <div id="estat-fitxer" class="estat-fitxer" aria-live="polite"></div>
+</header>
+
+<div class="pestanyes" role="tablist">
+  <button role="tab" id="t-enunciat" aria-selected="true" aria-controls="v-enunciat">1 · Enunciat</button>
+  <button role="tab" id="t-simulacio" aria-selected="false" aria-controls="v-simulacio">2 · Simulació</button>
+</div>
+
+<main>
+  <!-- ======================================================== L'ENUNCIAT -->
+  <section id="v-enunciat" role="tabpanel" aria-labelledby="t-enunciat">
+    <div class="dues">
+      <div class="col-esq">
+        <div class="targeta">
+          <label class="camp">Títol <input id="i-titol" type="text" maxlength="80" placeholder="Per exemple: Exercici 3 · Round Robin"></label>
+          <div class="camp">Algorisme
+            <div class="algorismes" id="algorismes" role="radiogroup">
+              <button role="radio" data-alg="FIFO"><b>FIFO</b><span>Per ordre d'arribada</span></button>
+              <button role="radio" data-alg="SJF"><b>SJF</b><span>Primer el més curt</span></button>
+              <button role="radio" data-alg="SRT"><b>SRT</b><span>SJF expulsiu</span></button>
+              <button role="radio" data-alg="RR"><b>Round Robin</b><span>Per torns, amb quàntum</span></button>
+            </div>
+          </div>
+          <label class="camp quantum" id="c-quantum">Quàntum
+            <span class="num-q"><input id="i-quantum" type="number" min="1" max="50" value="2"> cicles</span></label>
+        </div>
+
+        <div class="targeta">
+          <div class="cap-targeta">
+            <h2>Processos</h2>
+            <span class="ajuda">Ràfegues: <span class="xip-mostra cpu">CPU</span> <span class="xip-mostra es">E/S</span> <span class="xip-mostra cpu">CPU</span> …, sense límit</span>
+          </div>
+          <table class="processos">
+            <thead><tr><th>Procés</th><th>Arribada</th><th>Ràfegues</th><th></th></tr></thead>
+            <tbody id="processos"></tbody>
+          </table>
+          <button id="b-afegeix" class="secundari">+ Afegeix un procés</button>
+          <ul id="errors" class="errors" aria-live="polite"></ul>
+        </div>
+        <button id="b-simula" class="primari gran">Simula ▶</button>
+      </div>
+
+      <aside class="col-dreta targeta regles-targeta">
+        <h2>Les regles</h2>
+        <ol id="regles" class="regles"></ol>
+        <h3>Com es compta</h3>
+        <ul class="formules">
+          <li>Els cicles es compten des de l'1. Un procés que arriba al cicle <i>k</i> ja es pot executar al cicle <i>k</i>.</li>
+          <li><b>Inici</b>: el primer cicle a la CPU · <b>Fi</b>: el cicle de la F</li>
+          <li><b>Resposta</b> = Inici − Arribada</li>
+          <li><b>Servei</b> = Fi − Arribada + 1</li>
+          <li><b>Espera</b> = Servei − CPU − E/S (les caselles buides de la fila)</li>
+        </ul>
+        <h3>Empats a la cua</h3>
+        <p>Passa primer el que fa més temps que no s'executa: el nou, després el que torna de l'E/S i, l'últim, el que ha esgotat el quàntum. Si en tornen dos de l'E/S, primer el que hi va entrar abans. L'E/S no té cua: diversos processos en poden fer alhora.</p>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ======================================================== LA SIMULACIÓ -->
+  <section id="v-simulacio" role="tabpanel" aria-labelledby="t-simulacio" hidden>
+    <div class="sim-cap">
+      <div>
+        <h1 id="s-titol"></h1>
+        <div id="s-sub" class="sub"></div>
+      </div>
+      <div class="llegenda">
+        <span><i class="cel c-X">X</i> a la CPU</span>
+        <span><i class="cel c-F">F</i> últim cicle de CPU</span>
+        <span><i class="cel c-W">W</i> fent E/S</span>
+        <span><i class="cel c-buida"></i> a la cua (o encara no ha arribat, o ja ha acabat)</span>
+      </div>
+    </div>
+
+    <div class="targeta graella-targeta">
+      <div class="graella-scroll" id="graella-scroll"><table class="graella" id="graella"></table></div>
+    </div>
+
+    <div class="targeta franja" id="franja">
+      <div class="zona z-arribar" data-zona="arribar"><div class="zona-t">Encara no han arribat</div></div>
+      <div class="zona z-cua" data-zona="cua"><div class="zona-t">Cua de preparats <small>→ el primer, a la dreta</small></div></div>
+      <div class="zona z-cpu" data-zona="cpu"><div class="zona-t">CPU</div></div>
+      <div class="zona z-es" data-zona="es"><div class="zona-t">E/S (bloquejats)</div></div>
+      <div class="zona z-fets" data-zona="fets"><div class="zona-t">Acabats</div></div>
+      <div id="fitxes"></div>
+    </div>
+
+    <div class="cap-dins" id="explicacio" aria-live="polite">
+      <div class="cap-t" id="e-titol"></div>
+      <div class="cap-x" id="e-text"></div>
+    </div>
+
+    <div class="controls" role="toolbar" aria-label="Reproducció">
+      <button id="c-inici" title="Al principi (Inici)" aria-label="Al principi">⏮</button>
+      <button id="c-enrere" title="Cicle anterior (←)" aria-label="Cicle anterior">◀</button>
+      <button id="c-play" class="primari" title="Reprodueix / pausa (espai)" aria-label="Reprodueix">▶</button>
+      <button id="c-endavant" title="Cicle següent (→)" aria-label="Cicle següent">▶|</button>
+      <button id="c-final" title="Al final (Fi)" aria-label="Al final">⏭</button>
+      <input type="range" id="c-barra" min="0" value="0" aria-label="Cicle">
+      <span id="c-cicle" class="c-cicle"></span>
+      <label class="velocitat">Velocitat
+        <select id="c-vel">
+          <option value="4500">lenta</option>
+          <option value="2600" selected>normal</option>
+          <option value="1200">ràpida</option>
+          <option value="500">molt ràpida</option>
+        </select>
+      </label>
+    </div>
+
+    <div class="dues baix">
+      <div class="targeta">
+        <div class="cap-targeta">
+          <h2>La taula de temps</h2>
+          <span class="ajuda">Cada fila s'omple quan el procés acaba. Clica-la per veure els càlculs.</span>
+        </div>
+        <table class="temps" id="temps"></table>
+        <div id="explica-fila" class="explica-fila"></div>
+      </div>
+      <div class="targeta" id="compara-targeta">
+        <div class="cap-targeta"><h2>I amb els altres algorismes?</h2></div>
+        <p class="ajuda">Els mateixos processos. Les mitjanes surten quan acaba la simulació.</p>
+        <table class="compara" id="compara"></table>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div id="modal" class="modal" hidden>
+  <div class="modal-caixa" role="dialog" aria-modal="true" aria-labelledby="m-titol">
+    <h2 id="m-titol"></h2>
+    <div id="m-cos"></div>
+    <div class="modal-botons" id="m-botons"></div>
+  </div>
+</div>
+<div id="avis" class="avis" role="status" hidden></div>
+
+<script src="planificador.js"></script>
+<script src="narra.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

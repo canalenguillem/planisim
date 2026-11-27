@@ -1,0 +1,36 @@
+{
+  "format": "planisim",
+  "versio": 1,
+  "titol": "Round Robin amb E/S",
+  "algorisme": "RR",
+  "quantum": 2,
+  "processos": [
+    {
+      "nom": "A",
+      "arribada": 1,
+      "rafegues": [
+        3,
+        2,
+        1
+      ]
+    },
+    {
+      "nom": "B",
+      "arribada": 2,
+      "rafegues": [
+        2,
+        2,
+        2
+      ]
+    },
+    {
+      "nom": "C",
+      "arribada": 3,
+      "rafegues": [
+        2,
+        2,
+        2
+      ]
+    }
+  ]
+}
